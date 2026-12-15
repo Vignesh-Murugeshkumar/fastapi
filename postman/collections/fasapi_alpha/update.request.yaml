@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/post/20
+method: PUT
+body:
+  type: json
+  content: "    {\r
+
+    \        \"title\": \"leo das\",\r
+
+    \        \"content\": \"This is the content of the first post\",\r
+
+    \        \"published\": true\r
+
+    \    }"
+order: 6000

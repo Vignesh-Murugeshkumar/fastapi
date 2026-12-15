@@ -5,6 +5,7 @@ import psycopg2
 from psycopg2.extras import RealDictCursor as rDC
 import time
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.functions import mode 
 from . import models
 from .database import engine,get_db
 models.Base.metadata.create_all(bind=engine)
@@ -55,46 +56,69 @@ def test_posts(db:Session=Depends(get_db)):
     posts=db.query(models.Post).all()
     return {"data":posts}
 @app.get("/post")
-def get_post():
-    cursor.execute("SELECT * FROM posts")
-    my_posts=cursor.fetchall()
-    return {"data":my_posts}
+def get_post(db:Session=Depends(get_db)):
+    #cursor.execute("SELECT * FROM posts")
+    #my_posts=cursor.fetchall()
+    posts=db.query(models.Post).all()
+    return {"data":posts}
 
 @app.post("/post",status_code=status.HTTP_201_CREATED)
-def create_post(post: Post):
-   cursor.execute("INSERT INTO posts (title, content, published) VALUES (%s, %s, %s)returning * ", (post.title, post.content, post.published))
-   new_post=cursor.fetchone()
-   conn.commit()
-   return {"data": new_post}
-
+def create_post(Post: Post,db:Session=Depends(get_db)):
+#    cursor.execute("INSERT INTO posts (title, content, published) VALUES (%s, %s, %s)returning * ", (post.title, post.content, post.published))
+#    new_post=cursor.fetchone()
+#    conn.commit()
+    
+    new_post = models.Post(**Post.model_dump())
+    db.add(new_post)
+    db.commit()
+    db.refresh(new_post)
+    return {"data": new_post}
 @app.get("/post/latest")
-def get_latest_post():
-    post = my_posts[-1]
-    return {"latest_post": post}
+def get_latest_post(db: Session = Depends(get_db)):
+    latest_post = db.query(models.Post).order_by(models.Post.created_at.desc()).first()
+    if not latest_post:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No posts found")
+    return {"data": latest_post}
+    
 
 @app.get("/post/{id}")
-def find_post(id:int):
-    cursor.execute("""select * from posts where id=%s""",(str(id),))
-    post=cursor.fetchone()
+def find_post(id:int, db:Session=Depends(get_db)):
+    # cursor.execute("""select * from posts where id=%s""",(str(id),))
+    # post=cursor.fetchone()
+    post = db.query(models.Post).filter(models.Post.id==id).first()
     if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post does not exist")
     return {"post": post}
 
 @app.delete("/post/{id}" ,status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(id:int):
-    cursor.execute("""delete from posts where id=%s returning *""",(str(id),))
-    deleted_post=cursor.fetchone()
-    conn.commit()
+def delete_post(id:int,db:Session=Depends(get_db)):
+    # cursor.execute("""delete from posts where id=%s returning *""",(str(id),))
+    # deleted_post=cursor.fetchone()
+    # conn.commit()
+    deleted_post=db.query(models.Post).filter(models.Post.id==id)
+
     if not deleted_post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post does not exist")
+    deleted_post.delete(synchronize_session=False)
+    db.commit()
+
     return responses.Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.put("/post/{id}")
-def update_post(id:int, updated_post: Post):
-    cursor.execute("""update posts set title=%s, content=%s, published=%s where id=%s returning *""",(updated_post.title, updated_post.content, updated_post.published, str(id)))
-    post=cursor.fetchone()  
-    conn.commit()
-    if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    return {"data": post}
+def update_post(id: int, updated_post: Post, db: Session = Depends(get_db)):
+    post_query = db.query(models.Post).filter(models.Post.id == id)
+    post = post_query.first()
+    if post is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post does not exist")
+    post_query.update(
+    {
+        models.Post.title: updated_post.title,
+        models.Post.content: updated_post.content,
+        models.Post.published: updated_post.published,
+    },
+    synchronize_session=False,
+)
+    db.commit()
+    db.refresh(post)
+    return {"data": post_query.first()}
