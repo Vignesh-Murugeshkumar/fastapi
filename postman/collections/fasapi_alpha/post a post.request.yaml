@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/post
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"beach in cheanni\",\r
+
+    \    \"content\": \"Must visit\",\r
+
+    \    \"rating\":10\r
+
+    }"
+order: 2000
