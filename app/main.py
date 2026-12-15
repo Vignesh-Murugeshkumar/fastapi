@@ -1,21 +1,25 @@
-from fastapi import  FastAPI,params,responses,status,HTTPException
+from fastapi import  FastAPI,params,responses,status,HTTPException,Depends
 from pydantic import BaseModel
 from typing import Optional
 import psycopg2
 from psycopg2.extras import RealDictCursor as rDC
 import time
+from sqlalchemy.orm import Session
+from . import models
+from .database import engine,get_db
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+
 
 class Post(BaseModel):
     title: str
     content: str
     published: bool = True
-    rating : Optional[int] = None
 
 while True:
     try:
-        conn = psycopg2.connect(host='localhost', database='instagram', user='postgres', password='Vicky@2104',cursor_factory=rDC)
+        conn = psycopg2.connect(host='localhost', database='shop_db', user='postgres', password='Vicky@2104',cursor_factory=rDC)
         cursor=conn.cursor()
         print("Database connection was successful")
         break
@@ -46,6 +50,10 @@ def locate_post(id):
 @app.get("/")
 async def read_root():
     return {"message": "Hello, World!"}
+@app.get("/sqlalchemy")
+def test_posts(db:Session=Depends(get_db)):
+    posts=db.query(models.Post).all()
+    return {"data":posts}
 @app.get("/post")
 def get_post():
     cursor.execute("SELECT * FROM posts")
@@ -54,14 +62,10 @@ def get_post():
 
 @app.post("/post",status_code=status.HTTP_201_CREATED)
 def create_post(post: Post):
-    post_dict = post.model_dump()
-    print(post_dict)
-    global next_id
-    post_dict["id"] = next_id
-    next_id += 1
-    my_posts.append(post_dict)
-    
-    return {"data":post_dict}
+   cursor.execute("INSERT INTO posts (title, content, published) VALUES (%s, %s, %s)returning * ", (post.title, post.content, post.published))
+   new_post=cursor.fetchone()
+   conn.commit()
+   return {"data": new_post}
 
 @app.get("/post/latest")
 def get_latest_post():
@@ -70,24 +74,27 @@ def get_latest_post():
 
 @app.get("/post/{id}")
 def find_post(id:int):
-    post = locate_post(id)
+    cursor.execute("""select * from posts where id=%s""",(str(id),))
+    post=cursor.fetchone()
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    return {"post_detail": f"this is your post {id} and deatils are {post}"}
+    return {"post": post}
 
 @app.delete("/post/{id}" ,status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id:int):
-    post = locate_post(id)
-    if not post:
+    cursor.execute("""delete from posts where id=%s returning *""",(str(id),))
+    deleted_post=cursor.fetchone()
+    conn.commit()
+    if not deleted_post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    my_posts.remove(post)
     return responses.Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.put("/post/{id}")
 def update_post(id:int, updated_post: Post):
-    post=locate_post(id)
+    cursor.execute("""update posts set title=%s, content=%s, published=%s where id=%s returning *""",(updated_post.title, updated_post.content, updated_post.published, str(id)))
+    post=cursor.fetchone()  
+    conn.commit()
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    post.update(updated_post.model_dump())
     return {"data": post}
