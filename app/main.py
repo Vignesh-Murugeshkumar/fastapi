@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.functions import mode 
 from . import models , schema ,utilis
 from .database import engine,get_db
-from .routes import post,users
+from .routes import post,users,auth
 
 app = FastAPI()
 
@@ -29,6 +29,7 @@ while True:
 
 app.include_router(post.router)
 app.include_router(users.router)
+app.include_router(auth.router)
 
 
 #================USER=================#
