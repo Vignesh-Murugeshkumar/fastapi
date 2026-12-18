@@ -5,4 +5,5 @@ method: GET
 body:
   type: json
   content: ""
+examples: .resources/get post.resources/examples
 order: 1000

@@ -1,14 +1,37 @@
 $kind: http-request
 description: ""
-url: http://127.0.0.1:8000/auth/login
+url: "{{URL}}/auth/login"
 method: POST
 body:
-  type: json
-  content: "{\r
+  type: formdata
+  content:
+    - type: text
+      key: username
+      value: max@gmail.com
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: simply lovely
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
 
-    \    \"email\":\"dasanna@gmail.com\",\r
+      pm.test("Response time is less than 1000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(1000);
+      });
 
-    \    \"password\":\"fireu fieru fieru\"\r
+      pm.test("Response has access_token and token_type", function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData).to.have.property("access_token");
+          pm.expect(jsonData).to.have.property("token_type", "bearer");
+      });
 
-    }"
+      pm.environment.set("JWT", pm.response.json().access_token);
+    language: text/javascript
 order: 9000

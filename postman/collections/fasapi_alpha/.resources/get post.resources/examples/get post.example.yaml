@@ -1,0 +1,121 @@
+$kind: http-example
+request:
+  url: "{{URL}}/post/"
+  method: GET
+  headers:
+    Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo4LCJleHAiOjE3OTc0MTAwNjF9.ScIrozAGAh_Y4IOtrS9g6m5VpQtNZ4-m0eMnLosZz7I
+  body:
+    type: json
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    date: Wed, 16 Dec 2026 08:30:05 GMT
+    server: uvicorn
+    content-length: "2418"
+    content-type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 2,
+          "published": true,
+          "created_at": "2026-12-15T15:15:56.214994+05:30",
+          "title": "car",
+          "content": "car has four wheels"
+        },
+        {
+          "id": 4,
+          "published": true,
+          "created_at": "2026-12-15T15:36:09.618438+05:30",
+          "title": "ps1",
+          "content": "tamil novel "
+        },
+        {
+          "id": 5,
+          "published": true,
+          "created_at": "2026-12-15T21:50:48.941235+05:30",
+          "title": "thee paravattum",
+          "content": "Arignar Anna"
+        },
+        {
+          "id": 6,
+          "published": true,
+          "created_at": "2026-12-15T22:17:51.845459+05:30",
+          "title": "katai viral",
+          "content": "Arignar Anna"
+        },
+        {
+          "id": 7,
+          "published": true,
+          "created_at": "2026-12-15T22:24:03.523145+05:30",
+          "title": "nep",
+          "content": "Arignar Anna"
+        },
+        {
+          "id": 3,
+          "published": true,
+          "created_at": "2026-12-15T15:31:17.429923+05:30",
+          "title": "micheale husssy",
+          "content": "This is the content of the first post"
+        },
+        {
+          "id": 8,
+          "published": true,
+          "created_at": "2026-12-16T09:18:08.458119+05:30",
+          "title": "fireu fireu fireu",
+          "content": "unaaku baxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 9,
+          "published": true,
+          "created_at": "2026-12-16T11:53:15.673904+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 11,
+          "published": true,
+          "created_at": "2026-12-16T12:42:10.632918+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 12,
+          "published": true,
+          "created_at": "2026-12-16T13:23:21.679192+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 13,
+          "published": true,
+          "created_at": "2026-12-16T13:29:28.959433+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 14,
+          "published": true,
+          "created_at": "2026-12-16T13:32:32.771139+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 15,
+          "published": true,
+          "created_at": "2026-12-16T13:35:06.320375+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        },
+        {
+          "id": 16,
+          "published": true,
+          "created_at": "2026-12-16T13:51:40.468267+05:30",
+          "title": "fireu fireu fireu ayya ayya ",
+          "content": "unaaku boxing therinjalum,karate therinjalum das anna kita wasteu fireu fireu fireu "
+        }
+      ]
+order: 1000
